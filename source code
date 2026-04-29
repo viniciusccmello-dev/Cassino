@@ -1,0 +1,109 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h>
+
+// Cores para a interface
+#define RESET "\033[0m"
+#define RED   "\033[1;31m"
+#define GRN   "\033[1;32m"
+#define YEL   "\033[1;33m"
+#define CYN   "\033[1;36m"
+#define MAG   "\033[1;35m"
+
+
+
+char *simbolos[] = {RED"7"RESET, YEL"$"RESET, CYN"#"RESET};
+int valores[] = {60, 30, 15};
+
+void exibir_roleta(int r1, int r2, int r3) {
+    printf("\n  " MAG "___________________" RESET);
+    printf("\n  |     " YEL "CASSINO" RESET "     |");
+    printf("\n  | " MAG "===============" RESET " |");
+    printf("\n  |  [ %s ] [ %s ] [ %s ]  |", simbolos[r1], simbolos[r2], simbolos[r3]);
+    printf("\n  | " MAG "===============" RESET " |");
+    printf("\n  " MAG "-------------------" RESET "\n");
+}
+
+int main() {
+    int idade;
+    int saldo = 100000, aposta, res[3];
+    srand(time(NULL));
+
+    // --- SISTEMA DE VERIFICAÇÃO DE IDADE ---
+    printf(YEL "=== BEM-VINDO AO TIGRINHO EUA VERSION ===\n" RESET);
+    printf("Por favor, digite sua idade para continuar: ");
+    if (scanf("%d", &idade) != 1) {
+        printf(RED "Entrada invalida!\n" RESET);
+        return 1;
+    }
+
+
+    if (idade < 18) {
+        printf(RED "\nACESSO NEGADO:  seu pestinha vai para a rua brincar aq só pode maior de idade burro\n" RESET);
+        return 0;
+    }
+    if(idade > 101) {
+        printf(RED "\n ACESSO NEGADO PESTINHA: voce precisa ter 18 anos ou mais para jogar e não pode mentir a idade \n" RESET);
+        return 0;
+    }
+
+    printf(GRN "Acesso permitido! PERCA MUITO DINHEIRO POR FAVOR.\n" RESET);
+    sleep(1);
+
+    // --- o cassino ---
+    while (saldo > 0) {
+        #ifdef _WIN32
+            system("cls");
+        #else
+            system("clear");
+        #endif
+
+        printf(YEL "=== TIGRINHO EUA VERSION ===\n" RESET);
+        printf(GRN " SALDO ATUAL: $%d\n" RESET, saldo);
+        printf("\nQuanto deseja apostar? (0 para sair): ");
+
+        if (scanf("%d", &aposta) != 1 || aposta < 0) break;
+        if (aposta == 0) break;
+
+        if (aposta > saldo) {
+            printf(RED "Saldo insuficiente!\n" RESET);
+            sleep(1);
+            continue;
+        }
+
+        saldo -= aposta;
+
+        printf("\nGirando");
+        for(int i=0; i<3; i++) {
+            printf(".");
+            fflush(stdout);
+            usleep(300000);
+        }
+
+        for(int i=0; i<3; i++) res[i] = rand() % 3;
+        exibir_roleta(res[0], res[1], res[2]);
+
+        if (res[0] == res[1] && res[1] == res[2]) {
+            int ganho = aposta * valores[res[0]];
+            saldo += ganho;
+            printf(GRN "\n*** JACKPOT! Voce ganhou $%d ***\n" RESET, ganho);
+        }
+        else if (res[0] == res[1] || res[1] == res[2] || res[0] == res[2]) {
+            // CORREÇÃO: Usando 0.42 (ponto) para o cálculo de 42%
+            int retorno = (int)(aposta * 0.42);
+            saldo += retorno;
+            printf(YEL "\nQuase! 2 iguais. Recuperou $%d (Taxa de 58%% retida)\n" RESET, retorno);
+        }
+        else {
+            printf(RED "\nNenhum par. Voce perdeu!(amem)\n" RESET);
+        }
+
+        printf("\nPressione Enter para a proxima rodada...");
+        getchar();
+        getchar();
+    }
+
+    printf(MAG "\nObrigado por jogar! Saldo final: $%d\n" RESET, saldo);
+    return 0;
+}
